@@ -1,0 +1,335 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>EUR KRW Notion Widget</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg: #f7f6f2;
+      --surface: rgba(255,255,255,.96);
+      --surface-2: #f2efe9;
+      --text: #25231d;
+      --muted: #6f6b63;
+      --border: rgba(37,35,29,.10);
+      --primary: #0f766e;
+      --primary-hover: #0b5e58;
+      --primary-soft: rgba(15,118,110,.08);
+      --ring: rgba(15,118,110,.18);
+      --success: #2d6a35;
+      --error: #9e2530;
+      --shadow: 0 14px 34px rgba(29,24,17,.08), 0 3px 10px rgba(29,24,17,.05);
+      --radius-xl: 18px;
+      --radius-lg: 14px;
+      --radius-md: 12px;
+    }
+
+    * { box-sizing: border-box; }
+    html, body { margin: 0; padding: 0; }
+    body {
+      min-height: 100vh;
+      display: grid;
+      place-items: center;
+      padding: 16px;
+      font-family: 'Inter', system-ui, sans-serif;
+      background: transparent;
+      color: var(--text);
+    }
+
+    .widget {
+      width: min(100%, 360px);
+      background:
+        radial-gradient(circle at top right, rgba(15,118,110,.10), transparent 32%),
+        linear-gradient(180deg, rgba(255,255,255,.98), rgba(250,248,244,.98));
+      border: 1px solid var(--border);
+      border-radius: var(--radius-xl);
+      box-shadow: var(--shadow);
+      overflow: hidden;
+    }
+
+    .top {
+      padding: 16px 16px 10px;
+    }
+
+    .eyebrow {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 10px;
+      border-radius: 999px;
+      background: var(--primary-soft);
+      color: var(--primary);
+      font-size: 12px;
+      font-weight: 700;
+      letter-spacing: .03em;
+      text-transform: uppercase;
+    }
+
+    h1 {
+      margin: 12px 0 6px;
+      font-size: 20px;
+      line-height: 1.15;
+      letter-spacing: -.02em;
+    }
+
+    .sub {
+      margin: 0;
+      font-size: 13px;
+      line-height: 1.45;
+      color: var(--muted);
+    }
+
+    .body {
+      display: grid;
+      gap: 12px;
+      padding: 12px 16px 16px;
+    }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--muted);
+    }
+
+    .currencies {
+      display: grid;
+      grid-template-columns: 1fr auto 1fr;
+      gap: 8px;
+      align-items: end;
+    }
+
+    .currency-box {
+      border: 1px solid var(--border);
+      background: var(--surface-2);
+      border-radius: var(--radius-lg);
+      padding: 12px 10px;
+      text-align: center;
+      font-size: 14px;
+      font-weight: 800;
+    }
+
+    .swap-btn {
+      width: 42px;
+      height: 42px;
+      align-self: center;
+      margin-bottom: 1px;
+      border: 1px solid rgba(15,118,110,.14);
+      background: white;
+      color: var(--primary);
+      border-radius: 999px;
+      cursor: pointer;
+      font-size: 18px;
+      font-weight: 800;
+      box-shadow: 0 4px 10px rgba(15,118,110,.10);
+      transition: transform .18s ease, background .18s ease, box-shadow .18s ease;
+    }
+
+    .swap-btn:hover { background: #fbfffe; }
+    .swap-btn:active { transform: rotate(180deg) scale(.98); }
+
+    input {
+      width: 100%;
+      border: 1px solid var(--border);
+      background: white;
+      color: var(--text);
+      border-radius: var(--radius-lg);
+      padding: 14px 15px;
+      font-size: 18px;
+      font-weight: 700;
+      outline: none;
+      transition: border-color .18s ease, box-shadow .18s ease;
+    }
+
+    input:focus {
+      border-color: rgba(15,118,110,.35);
+      box-shadow: 0 0 0 4px var(--ring);
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: 1fr;
+    }
+
+    .refresh-btn {
+      width: 100%;
+      border: none;
+      border-radius: var(--radius-lg);
+      padding: 13px 16px;
+      font-size: 14px;
+      font-weight: 700;
+      background: var(--primary);
+      color: white;
+      cursor: pointer;
+      transition: transform .18s ease, background .18s ease;
+    }
+
+    .refresh-btn:hover { background: var(--primary-hover); }
+    .refresh-btn:active { transform: translateY(1px); }
+
+    .result {
+      border: 1px solid var(--border);
+      background: white;
+      border-radius: 16px;
+      padding: 14px;
+    }
+
+    .result-label {
+      margin: 0 0 5px;
+      font-size: 12px;
+      color: var(--muted);
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: .04em;
+    }
+
+    .result-value {
+      margin: 0;
+      font-size: 26px;
+      line-height: 1.15;
+      font-weight: 800;
+      letter-spacing: -.03em;
+      word-break: break-word;
+    }
+
+    .meta {
+      display: grid;
+      gap: 6px;
+      font-size: 12px;
+      color: var(--muted);
+    }
+
+    .ok { color: var(--success); font-weight: 600; }
+    .error { color: var(--error); font-weight: 600; }
+
+    @media (max-width: 380px) {
+      .widget { width: 100%; }
+      .result-value { font-size: 22px; }
+    }
+  </style>
+</head>
+<body>
+  <main class="widget" aria-label="Interchangeable EUR and KRW converter">
+    <section class="top">
+      <div class="eyebrow">Mini converter</div>
+      <h1>EUR ↔ KRW</h1>
+      <p class="sub">Switch direction anytime and embed this public page in Notion.</p>
+    </section>
+
+    <section class="body">
+      <div class="currencies">
+        <div>
+          <label for="fromBox">From</label>
+          <div class="currency-box" id="fromBox">EUR</div>
+        </div>
+        <button class="swap-btn" id="swapBtn" type="button" aria-label="Swap currencies">⇄</button>
+        <div>
+          <label for="toBox">To</label>
+          <div class="currency-box" id="toBox">KRW</div>
+        </div>
+      </div>
+
+      <div>
+        <label for="amountInput">Amount</label>
+        <input id="amountInput" type="number" min="0" step="0.01" value="1" inputmode="decimal" />
+      </div>
+
+      <div class="actions">
+        <button class="refresh-btn" id="refreshBtn" type="button">Refresh rate</button>
+      </div>
+
+      <div class="result" aria-live="polite">
+        <p class="result-label">Converted amount</p>
+        <p class="result-value" id="resultValue">Loading…</p>
+      </div>
+
+      <div class="meta">
+        <div id="rateLine">Fetching latest rate…</div>
+        <div id="updatedLine"></div>
+        <div id="statusLine" class="ok"></div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const fromBox = document.getElementById('fromBox');
+    const toBox = document.getElementById('toBox');
+    const amountInput = document.getElementById('amountInput');
+    const swapBtn = document.getElementById('swapBtn');
+    const refreshBtn = document.getElementById('refreshBtn');
+    const resultValue = document.getElementById('resultValue');
+    const rateLine = document.getElementById('rateLine');
+    const updatedLine = document.getElementById('updatedLine');
+    const statusLine = document.getElementById('statusLine');
+
+    let fromCurrency = 'EUR';
+    let toCurrency = 'KRW';
+    let rate = null;
+    let sourceDate = null;
+
+    function formatAmount(currency, value) {
+      if (currency === 'KRW') {
+        return new Intl.NumberFormat('ko-KR', { maximumFractionDigits: 0 }).format(Math.round(value)) + ' KRW';
+      }
+      return new Intl.NumberFormat('en-IE', { minimumFractionDigits: 2, maximumFractionDigits: 2 }).format(value) + ' EUR';
+    }
+
+    function updateCurrencyLabels() {
+      fromBox.textContent = fromCurrency;
+      toBox.textContent = toCurrency;
+    }
+
+    function render() {
+      const amount = Number(amountInput.value || 0);
+      if (!rate) {
+        resultValue.textContent = 'Loading…';
+        return;
+      }
+      const converted = amount * rate;
+      resultValue.textContent = formatAmount(toCurrency, converted);
+      rateLine.textContent = `1 ${fromCurrency} = ${formatAmount(toCurrency, rate)}`;
+      updatedLine.textContent = sourceDate ? `Reference date: ${sourceDate}` : '';
+    }
+
+    async function loadRate() {
+      try {
+        statusLine.textContent = 'Updating rate…';
+        statusLine.className = 'ok';
+        const url = `https://api.frankfurter.dev/v1/latest?base=${fromCurrency}&symbols=${toCurrency}`;
+        const response = await fetch(url);
+        if (!response.ok) throw new Error('API request failed');
+        const data = await response.json();
+        rate = data.rates[toCurrency];
+        sourceDate = data.date;
+        render();
+        statusLine.textContent = 'Live rate loaded.';
+      } catch (error) {
+        resultValue.textContent = 'Unavailable';
+        rateLine.textContent = 'Latest rate not available';
+        updatedLine.textContent = '';
+        statusLine.textContent = 'Could not load the rate. Check the API URL or your connection.';
+        statusLine.className = 'error';
+      }
+    }
+
+    function swapCurrencies() {
+      const prevFrom = fromCurrency;
+      fromCurrency = toCurrency;
+      toCurrency = prevFrom;
+      updateCurrencyLabels();
+      loadRate();
+    }
+
+    amountInput.addEventListener('input', render);
+    refreshBtn.addEventListener('click', loadRate);
+    swapBtn.addEventListener('click', swapCurrencies);
+
+    updateCurrencyLabels();
+    loadRate();
+  </script>
+</body>
+</html>
